@@ -1,0 +1,44 @@
+// Prisma schema for Stella NRW Job Portal Scraper
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id         Int      @id @default(autoincrement())
+  externalId String   @unique // Unique identifier from Stella portal (e.g., job ID or URL-based)
+  title      String   // Job title/position
+  school     String?  // School name
+  city       String?  // City/Location
+  subject    String?  // Subject area (e.g., "Mathematik", "Deutsch")
+  url        String   // Link to the job posting
+  firstSeen  DateTime @default(now()) // When the job was first discovered
+  lastSeen   DateTime @updatedAt // Last time the job was seen during scraping
+  isActive   Boolean  @default(true) // Whether the job is still available
+  rawHtml    String?  // Optional: store raw HTML for debugging or additional parsing
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([city])
+  @@index([subject])
+  @@index([isActive])
+  @@index([firstSeen])
+}
+
+model Alert {
+  id           Int       @id @default(autoincrement())
+  email        String    // Email address to send notifications to
+  criteria     String    // JSON string with search criteria: { "subject": "Mathematik", "city": "Köln" }
+  createdAt    DateTime  @default(now())
+  lastNotified DateTime? // Last time an email was sent for this alert
+  isActive     Boolean   @default(true) // Whether the alert is active
+
+  @@index([email])
+  @@index([isActive])
+}
